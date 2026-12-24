@@ -41,17 +41,6 @@ The catalog SHALL contain all 60 effects those ingredients can produce, and SHAL
 - **WHEN** Damage Health is inspected
 - **THEN** it is classified as negative
 
-### Requirement: Ingredient details
-For a selected ingredient, the tool SHALL show its four effects, base value, weight, where to find it, merchant availability and content pack. Merchant availability SHALL be shown as unknown when the source does not give it.
-
-#### Scenario: View a selected ingredient
-- **WHEN** the player selects Abecean Longfin
-- **THEN** its details are shown, including that it is collected by catching Abecean Longfin fish
-
-#### Scenario: Merchant availability not in the source
-- **WHEN** the player selects Netch Jelly
-- **THEN** merchant availability is shown as unknown
-
 ### Requirement: Official Creations coverage
 The catalog SHALL contain every alchemy ingredient added by the official Creations included free with Skyrim Special Edition: Fishing, Rare Curios, Saints & Seducers and Survival Mode. Each SHALL be classified under the Creation that adds it.
 
@@ -62,3 +51,14 @@ The catalog SHALL contain every alchemy ingredient added by the official Creatio
 #### Scenario: Out of scope content
 - **WHEN** a player looks for an ingredient from a paid Creation, or for the unused Healing Salts
 - **THEN** it is not in the catalog
+
+### Requirement: Recipe notes
+For each ingredient in a displayed recipe, the tool SHALL show on request its four effects, base value, weight, where to find it, merchant availability and content pack. Merchant availability SHALL be shown as unknown when the source does not give it.
+
+#### Scenario: View notes on a recipe
+- **WHEN** the player opens the notes of a recipe with Abecean Longfin
+- **THEN** the details of each of its ingredients are shown, including that Abecean Longfin is collected by catching Abecean Longfin fish
+
+#### Scenario: Merchant availability not in the source
+- **WHEN** the player opens the notes of a recipe with Netch Jelly
+- **THEN** its merchant availability is shown as unknown

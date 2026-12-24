@@ -6,29 +6,15 @@ Defines how matching recipes are presented, so that players can read, count and 
 ## Requirements
 
 ### Requirement: Recipe summary
-Each displayed recipe SHALL show the names of all its ingredients, the names of all its effects, and whether it is positive, negative or mixed.
+Matching recipes SHALL be grouped by the potion they produce. Each potion SHALL show the names of all its effects, whether each effect is beneficial or harmful, and how many recipes produce it. Each recipe SHALL show the names of all its ingredients.
 
 #### Scenario: Reading a recipe
 - **WHEN** a recipe is displayed
-- **THEN** its ingredients, effects and nature are all visible without further action
+- **THEN** its ingredients and effects are all visible without further action
 
-### Requirement: Match count
-The tool SHALL show the total number of matching recipes and which range is currently displayed.
-
-#### Scenario: First page of many
-- **WHEN** 127 recipes match and the first page is displayed
-- **THEN** the tool reports recipes 1–50 of 127
-
-### Requirement: Paged results
-The tool SHALL display at most 50 recipes at a time and SHALL let players page through all matching recipes.
-
-#### Scenario: Partial last page
-- **WHEN** 127 recipes match and the player goes to page 3
-- **THEN** the last 27 recipes are displayed
-
-#### Scenario: Search changes
-- **WHEN** the player changes any filter or selection
-- **THEN** results return to the first page
+#### Scenario: Same effects
+- **WHEN** two matching recipes produce exactly the same effects
+- **THEN** they are listed under one potion
 
 ### Requirement: No matches
 When no recipe matches, the tool SHALL say so and suggest how to broaden the search.
@@ -36,3 +22,28 @@ When no recipe matches, the tool SHALL say so and suggest how to broaden the sea
 #### Scenario: Empty result
 - **WHEN** no recipe satisfies the current search
 - **THEN** the player is told to remove a selection or adjust a filter
+
+### Requirement: Result order
+Players SHALL be able to order potions by most effects, fewest effects or most recipes. The default SHALL be most effects.
+
+#### Scenario: Default order
+- **WHEN** the player has not chosen an order
+- **THEN** potions with more effects are listed before potions with fewer
+
+### Requirement: Show more on request
+The tool SHALL first show a limited number of potions, and of recipes per potion, and SHALL let players reveal all the rest in steps.
+
+#### Scenario: Potion with many recipes
+- **WHEN** a potion has more recipes than are shown
+- **THEN** the player can reveal more until all are shown
+
+#### Scenario: Search changes
+- **WHEN** the player changes any filter or selection
+- **THEN** results return to the first potions
+
+### Requirement: Recipe and potion counts
+The tool SHALL show how many recipes match and how many different potions they produce.
+
+#### Scenario: Several recipes for one potion
+- **WHEN** 13 recipes match and all produce the same effects
+- **THEN** the tool reports 13 recipes and 1 potion
