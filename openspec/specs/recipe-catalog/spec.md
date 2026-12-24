@@ -53,4 +53,4 @@ The catalog SHALL NOT contain a three-ingredient recipe that produces no more ef
 
 #### Scenario: Core game totals
 - **WHEN** recipes using only core game ingredients are counted
-- **THEN** there are 1,814 two-ingredient and 33,988 three-ingredient recipes
+- **THEN** there are 1,861 two-ingredient and 35,368 three-ingredient recipes
