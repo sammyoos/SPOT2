@@ -9,7 +9,8 @@
     "data:prepare": "node scripts/prepare-data.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:perf": "npm run build && node scripts/check-performance.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
