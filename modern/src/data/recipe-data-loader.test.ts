@@ -31,7 +31,8 @@ describe('loadRecipeDataset', () => {
     await expect(loadRecipeDataset()).resolves.toEqual({
       ingredients: validPayload.ingredients,
       effects: validPayload.effects,
-      recipes: [[[0, 1], [0, 1, 2, 3], 2]],
+      potions: [[[0, 1, 2, 3], 2]],
+      recipes: [[[0, 1], 0]],
     })
   })
 

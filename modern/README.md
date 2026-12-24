@@ -24,6 +24,6 @@ broadband profile. It fails if the first recipes take more than 0.9 seconds to
 appear on average, or if a search change takes more than 100 ms on average. Set
 `CHROME_PATH` if Chrome is not in a standard location.
 
-The current app loads that dataset after the shell renders. Content-pack
-selection, required ingredient/effect selections, independent recipe filters,
-and paginated results (50 recipes per page) are wired up.
+The interface is an old alchemist's journal, designed for tablets: two pages side
+by side when held sideways, one page when upright. Recipes are grouped by the
+potion they produce. Requirements are in `../openspec/specs/`.

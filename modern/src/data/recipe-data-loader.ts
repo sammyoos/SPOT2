@@ -85,5 +85,5 @@ export async function loadRecipeDataset(
   }
 
   const { ingredients, effects } = payload
-  return { ingredients, effects, recipes: generateRecipes(ingredients, effects) }
+  return { ingredients, effects, ...generateRecipes(ingredients, effects) }
 }

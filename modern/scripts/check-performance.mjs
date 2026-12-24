@@ -99,7 +99,7 @@ async function connect(port) {
 
 // Runs in the page. Times each change until the browser has painted it.
 async function measureUpdates(rounds) {
-  const status = () => document.querySelector('.result-count').textContent
+  const status = () => document.querySelector('.summary').textContent
   const painted = () =>
     new Promise((resolve) => {
       requestAnimationFrame(() => {
@@ -108,33 +108,38 @@ async function measureUpdates(rounds) {
         port2.postMessage(null)
       })
     })
-  const button = (label) =>
-    [...document.querySelectorAll('button')].find(
-      (element) => element.textContent === label,
+  const click = (selector, label) => () => {
+    const target = [...document.querySelectorAll(selector)].find((element) =>
+      element.textContent.startsWith(label),
     )
-  const choose = (index, value) => () => {
-    const select = document.querySelectorAll('select')[index]
-    select.value = value
-    select.dispatchEvent(new Event('change', { bubbles: true }))
+    if (!target) throw new Error(`Nothing to click for ${label}`)
+    target.click()
   }
-  const pack = (index) => () =>
-    document.querySelectorAll('.pack-option input')[index].click()
+  const filter = (legend, option) => () => {
+    const group = [...document.querySelectorAll('.segmented')].find(
+      (element) => element.querySelector('legend').textContent === legend,
+    )
+    const buttons = [...group.querySelectorAll('button')]
+    buttons.find((element) => element.textContent === option).click()
+  }
+  const pack = (name) => click('dialog label', name)
+  const choose = (name) => click('.choices button', name)
+  const reset = click('.link-button', 'Reset all')
   const steps = [
-    choose(0, '3'),
-    choose(1, '3'),
-    choose(2, 'positive'),
-    () => button('Restore Health').click(),
-    () => button('Wheat').click(),
-    () => button('Reset').click(),
-    pack(0),
-    () => button('Reset').click(),
+    filter('Ingredients', '3'),
+    filter('Effects', '3'),
+    filter('Kind', 'Beneficial'),
+    choose('Wheat'),
+    reset,
+    pack('Base Skyrim'),
+    reset,
     // Every Creation on: the largest recipe list.
-    pack(4),
-    pack(5),
-    pack(6),
-    choose(0, '3'),
-    () => button('Restore Health').click(),
-    () => button('Reset').click(),
+    pack('Fishing'),
+    pack('Rare Curios'),
+    pack('Saints & Seducers'),
+    filter('Ingredients', '3'),
+    choose('Wheat'),
+    reset,
   ]
 
   const times = []
@@ -184,7 +189,7 @@ try {
   await send('Page.addScriptToEvaluateOnNewDocument', {
     source: `window.firstRecipes = new Promise((resolve) => {
       new MutationObserver((_, observer) => {
-        if (!document.querySelector('.recipe-card')) return
+        if (!document.querySelector('.recipe')) return
         observer.disconnect()
         requestAnimationFrame(() => resolve(performance.now()))
       }).observe(document, { childList: true, subtree: true })

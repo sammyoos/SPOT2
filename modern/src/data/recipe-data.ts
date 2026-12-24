@@ -14,6 +14,10 @@ export type IngredientRecord = readonly [
 export type EffectRecord = readonly [name: string, polarityId: EffectPolarityId]
 export type RecipeRecord = readonly [
   ingredientIds: readonly number[],
+  potionId: number,
+]
+/** A distinct set of effects. Many recipes can produce the same potion. */
+export type PotionRecord = readonly [
   effectIds: readonly number[],
   natureId: RecipeNatureId,
 ]
@@ -21,6 +25,7 @@ export type RecipeRecord = readonly [
 export interface RecipeDataset {
   ingredients: readonly IngredientRecord[]
   effects: readonly EffectRecord[]
+  potions: readonly PotionRecord[]
   recipes: readonly RecipeRecord[]
 }
 

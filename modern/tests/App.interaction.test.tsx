@@ -1,12 +1,6 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs'
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  within,
-} from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../src/App'
 
@@ -15,7 +9,7 @@ const payload = readFileSync('public/data/ingredients.json', 'utf8')
 beforeEach(async () => {
   vi.stubGlobal('fetch', vi.fn(async () => new Response(payload)))
   render(<App />)
-  await screen.findByRole('heading', { name: 'Recipes' })
+  await screen.findByRole('region', { name: 'Recipes' })
 })
 
 afterEach(() => {
@@ -23,68 +17,148 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-const resultCount = () => screen.getByRole('status').textContent
-const group = (name: RegExp) => screen.getByRole('group', { name })
+const button = (name: string | RegExp) => screen.getByRole('button', { name })
+const click = (name: string | RegExp) => fireEvent.click(button(name))
+const summary = () => screen.getByRole('status').textContent
+const filter = (group: string, option: string) =>
+  fireEvent.click(
+    within(screen.getByRole('group', { name: group })).getByRole('button', {
+      name: option,
+    }),
+  )
+const togglePack = (name: RegExp) =>
+  fireEvent.click(screen.getByRole('checkbox', { name, hidden: true }))
+const find = (value: string) =>
+  fireEvent.change(screen.getByLabelText('Find an ingredient or effect'), {
+    target: { value },
+  })
+const choices = () =>
+  within(screen.getByRole('list', { name: /^Viable/ }))
+    .queryAllByRole('button')
+    .map((element) => element.textContent)
+const potions = () => screen.getAllByRole('article')
 
-describe('recipe explorer', () => {
-  // Regression: these dropdowns used to blank the page (PR #14). React only
-  // defers the state update after an earlier change, so change them repeatedly.
+describe('filters', () => {
+  // Regression: changing a count more than once used to blank the page (PR #14).
   it.each([
-    ['Ingredient count', [['2', '1,861'], ['3', '35,368'], ['any', '37,229']]],
-    ['Effect count', [['5', '13'], ['1', '1,664'], ['any', '37,229']]],
-  ])('keeps working when %s is changed repeatedly', (label, changes) => {
-    for (const [value, total] of changes) {
-      fireEvent.change(screen.getByLabelText(label), { target: { value } })
-
-      expect(resultCount()).toContain(`of ${total} viable recipes`)
+    ['Ingredients', [['2', '1,861'], ['3', '35,368'], ['2 or 3', '37,229']]],
+    ['Effects', [['5', '13'], ['1', '1,664'], ['Any', '37,229']]],
+  ])('keeps working when %s is changed repeatedly', (group, changes) => {
+    for (const [option, total] of changes) {
+      filter(group, option)
+      expect(summary()).toContain(`${total} recipes`)
     }
   })
 
+  it('limits potions to beneficial or harmful', () => {
+    filter('Kind', 'Beneficial')
+    expect(within(potions()[0]).queryByLabelText('Harmful:')).toBeNull()
+
+    filter('Kind', 'Harmful')
+    expect(within(potions()[0]).queryByLabelText('Beneficial:')).toBeNull()
+  })
+
+  it('leaves Creations out until they are turned on, and on reset', () => {
+    expect(choices()).not.toContain('Ambrosia')
+
+    togglePack(/Rare Curios/)
+    expect(summary()).toContain('104,946 recipes')
+    expect(choices()).toContain('Ambrosia')
+    expect(choices()).not.toContain('Angelfish')
+
+    click('Reset all')
+    expect(summary()).toContain('37,229 recipes')
+  })
+
+  it('drops a required ingredient when its pack is excluded', () => {
+    click('Netch Jelly')
+    togglePack(/Dragonborn/)
+
+    expect(screen.queryByRole('button', { name: 'Remove Netch Jelly' })).toBeNull()
+  })
+})
+
+describe('choices', () => {
   it('updates viable counts as the search narrows and resets', () => {
-    expect(group(/Required ingredients/).textContent).toContain('114 viable')
-    expect(group(/Required effects/).textContent).toContain('55 viable')
+    expect(button(/^Ingredients/).textContent).toContain('114 viable')
+    expect(button(/^Effects/).textContent).toContain('55 viable')
 
-    fireEvent.change(screen.getByLabelText('Ingredient count'), {
-      target: { value: '2' },
+    filter('Ingredients', '2')
+    click('Netch Jelly')
+    expect(button(/^Ingredients/).textContent).not.toContain('114 viable')
+    expect(button(/^Effects/).textContent).not.toContain('55 viable')
+
+    click('Reset all')
+    expect(button(/^Ingredients/).textContent).toContain('114 viable')
+  })
+
+  it('finds ingredients and effects by part of a name', () => {
+    find('WHEA')
+    expect(choices()).toEqual(['Wheat'])
+
+    find('restore h')
+    expect(choices()).toEqual(['Restore Health'])
+
+    click(/Restore Health/)
+    expect(button('Remove Restore Health')).toBeDefined()
+    expect(screen.getByLabelText('Find an ingredient or effect')).toHaveProperty('value', '')
+
+    find('no such thing')
+    expect(screen.getByText('Nothing viable matches that name.')).toBeDefined()
+  })
+
+  it('stay removable when nothing matches', () => {
+    click('Netch Jelly')
+    filter('Effects', '5')
+    filter('Ingredients', '2')
+    expect(summary()).toContain('0 recipes')
+    expect(screen.getByText(/No recipe fits all of that/)).toBeDefined()
+
+    click('Remove Netch Jelly')
+    click('Reset all')
+    expect(summary()).toContain('37,229 recipes')
+  })
+})
+
+describe('results', () => {
+  it('groups recipes under the potion they produce and shows more', () => {
+    find('wheat')
+    click('Wheat')
+    filter('Ingredients', '2')
+    fireEvent.change(screen.getByLabelText('Order'), {
+      target: { value: 'most-recipes' },
     })
-    fireEvent.click(screen.getByRole('button', { name: 'Netch Jelly' }))
-    const viable = (name: RegExp) =>
-      Number(group(name).textContent?.match(/(\d+) viable/)?.[1])
-    expect(viable(/Required ingredients/)).toBeLessThan(114)
-    expect(viable(/Required effects/)).toBeLessThan(55)
+    const [first] = potions()
+    const total = Number(first.textContent?.match(/(\d+) ways to brew it/)?.[1])
+    const recipes = () => within(first).getAllByRole('listitem').length
+    expect(total).toBeGreaterThan(3)
+    expect(recipes()).toBe(3)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Reset' }))
-    expect(viable(/Required ingredients/)).toBe(114)
-    expect(viable(/Required effects/)).toBe(55)
+    while (within(first).queryByRole('button', { name: /more ways/ })) {
+      fireEvent.click(within(first).getByRole('button', { name: /more ways/ }))
+    }
+    expect(recipes()).toBe(total)
   })
 
-  it('leaves Creations out until they are turned on, and on Reset', () => {
-    expect(screen.queryByRole('button', { name: 'Ambrosia' })).toBeNull()
+  it('shows more potions, and starts again when the search changes', () => {
+    click('Show more potions')
+    expect(potions()).toHaveLength(24)
 
-    fireEvent.click(screen.getByLabelText('Rare Curios'))
-    expect(resultCount()).toContain('of 104,946 viable recipes')
-    expect(screen.getByRole('button', { name: 'Ambrosia' })).toBeDefined()
-    expect(screen.queryByRole('button', { name: 'Angelfish' })).toBeNull()
-
-    fireEvent.click(screen.getByRole('button', { name: 'Reset' }))
-    expect(resultCount()).toContain('of 37,229 viable recipes')
+    filter('Ingredients', '2')
+    expect(potions()).toHaveLength(12)
   })
 
-  it('shows details only while an ingredient is selected', () => {
-    fireEvent.click(screen.getByRole('button', { name: 'Abecean Longfin' }))
-    const details = screen.getByRole('region', { name: 'Abecean Longfin details' })
-    expect(within(details).getByText('Collected by catching Abecean Longfin fish.')).toBeDefined()
-    expect(within(details).getByText('Common')).toBeDefined()
-    expect(within(details).getByText('Base Skyrim')).toBeDefined()
+  it('shows notes for each ingredient of a recipe', () => {
+    click('Abecean Longfin')
+    click('Netch Jelly')
+    fireEvent.click(screen.getAllByRole('button', { name: /Netch Jelly.*Notes/ })[0])
 
-    fireEvent.click(screen.getByRole('button', { name: 'Remove Abecean Longfin' }))
-    expect(screen.queryByRole('region', { name: 'Abecean Longfin details' })).toBeNull()
-  })
-
-  it('shows merchant availability as unknown when the source has none', () => {
-    fireEvent.click(screen.getByRole('button', { name: 'Netch Jelly' }))
-    const details = screen.getByRole('region', { name: 'Netch Jelly details' })
-
-    expect(within(details).getByText('Unknown')).toBeDefined()
+    const longfin = screen.getByRole('region', { name: 'Abecean Longfin notes' })
+    expect(longfin.textContent).toContain('Collected by catching Abecean Longfin fish.')
+    expect(longfin.textContent).toContain('Merchants: Common')
+    expect(longfin.textContent).toContain('Fortify Restoration')
+    const jelly = screen.getByRole('region', { name: 'Netch Jelly notes' })
+    expect(jelly.textContent).toContain('Merchants: unknown')
+    expect(jelly.textContent).toContain('Dragonborn')
   })
 })

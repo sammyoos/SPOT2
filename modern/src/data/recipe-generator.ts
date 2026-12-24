@@ -1,6 +1,7 @@
 import type {
   EffectRecord,
   IngredientRecord,
+  PotionRecord,
   RecipeNatureId,
   RecipeRecord,
 } from './recipe-data'
@@ -18,11 +19,12 @@ function countBits(mask: number): number {
  * Lists every useful recipe: each pair that shares an effect, and each trio
  * with more effects than any of its pairs. Effect sets are held as two 32-bit
  * masks because this checks about a million trios while the page loads.
+ * Recipes with the same effects share one potion.
  */
 export function generateRecipes(
   ingredients: readonly IngredientRecord[],
   effects: readonly EffectRecord[],
-): RecipeRecord[] {
+): { potions: PotionRecord[]; recipes: RecipeRecord[] } {
   if (effects.length > MAX_EFFECTS) {
     throw new Error(`Cannot handle more than ${MAX_EFFECTS} effects`)
   }
@@ -37,11 +39,14 @@ export function generateRecipes(
     }
   })
 
-  function toRecipe(
-    ingredientIds: number[],
-    lowMask: number,
-    highMask: number,
-  ): RecipeRecord {
+  const potions: PotionRecord[] = []
+  const potionIds = new Map<string, number>()
+
+  function potionIdFor(lowMask: number, highMask: number): number {
+    const key = `${lowMask},${highMask}`
+    const known = potionIds.get(key)
+    if (known !== undefined) return known
+
     const effectIds: number[] = []
     let negatives = 0
     for (let id = 0; id < effects.length; id += 1) {
@@ -53,7 +58,8 @@ export function generateRecipes(
     }
     const nature: RecipeNatureId =
       negatives === 0 ? 0 : negatives === effectIds.length ? 1 : 2
-    return [ingredientIds, effectIds, nature]
+    potionIds.set(key, potions.length)
+    return potions.push([effectIds, nature]) - 1
   }
 
   const pairs: RecipeRecord[] = []
@@ -64,7 +70,7 @@ export function generateRecipes(
       const lowAB = low[a] & low[b]
       const highAB = high[a] & high[b]
       const countAB = countBits(lowAB) + countBits(highAB)
-      if (countAB > 0) pairs.push(toRecipe([a, b], lowAB, highAB))
+      if (countAB > 0) pairs.push([[a, b], potionIdFor(lowAB, highAB)])
 
       for (let c = b + 1; c < size; c += 1) {
         const lowAC = low[a] & low[c]
@@ -80,11 +86,11 @@ export function generateRecipes(
           && count > countBits(lowAC) + countBits(highAC)
           && count > countBits(lowBC) + countBits(highBC)
         ) {
-          trios.push(toRecipe([a, b, c], lowAll, highAll))
+          trios.push([[a, b, c], potionIdFor(lowAll, highAll)])
         }
       }
     }
   }
 
-  return pairs.concat(trios)
+  return { potions, recipes: pairs.concat(trios) }
 }

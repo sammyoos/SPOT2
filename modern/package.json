@@ -13,6 +13,8 @@
     "test:perf": "npm run build && node scripts/check-performance.mjs"
   },
   "dependencies": {
+    "@fontsource/alegreya": "^5.3.1",
+    "@fontsource/im-fell-english": "^5.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

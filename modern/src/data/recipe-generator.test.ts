@@ -7,9 +7,15 @@ const ingredient = (name: string, effectIds: number[]): IngredientRecord =>
 const effectList = (count: number): EffectRecord[] =>
   Array.from({ length: count }, (_, id) => [`Effect ${id}`, id % 2 === 0 ? 0 : 1])
 
+/** Recipes with their potion's effects and nature written out. */
+function expand(...args: Parameters<typeof generateRecipes>) {
+  const { potions, recipes } = generateRecipes(...args)
+  return recipes.map(([ids, potionId]) => [ids, ...potions[potionId]] as const)
+}
+
 describe('generateRecipes', () => {
   it('lists pairs that share an effect and trios that add one', () => {
-    const recipes = generateRecipes(
+    const recipes = expand(
       [
         ingredient('A', [0, 2, 10, 11]),
         ingredient('B', [0, 4, 12, 13]),
@@ -28,7 +34,7 @@ describe('generateRecipes', () => {
   })
 
   it('drops a trio when any one of its pairs has the same effects', () => {
-    const recipes = generateRecipes(
+    const recipes = expand(
       [
         ingredient('A', [0, 10, 11, 12]),
         ingredient('B', [0, 1, 13, 14]),
@@ -41,7 +47,7 @@ describe('generateRecipes', () => {
   })
 
   it('classifies nature and handles effects at the mask boundaries', () => {
-    const recipes = generateRecipes(
+    const recipes = expand(
       [
         ingredient('A', [31, 32, 63, 0]),
         ingredient('B', [31, 63, 1, 3]),
@@ -56,5 +62,19 @@ describe('generateRecipes', () => {
       [[0, 1, 2], [31, 32, 63], 2],
     ])
     expect(() => generateRecipes([], effectList(MAX_EFFECTS + 1))).toThrow()
+  })
+
+  it('gives recipes with the same effects one potion', () => {
+    const { potions, recipes } = generateRecipes(
+      [
+        ingredient('A', [0, 10, 11, 12]),
+        ingredient('B', [0, 13, 14, 15]),
+        ingredient('C', [0, 16, 17, 18]),
+      ],
+      effectList(20),
+    )
+
+    expect(potions).toEqual([[[0], 0]])
+    expect(recipes.map(([, potionId]) => potionId)).toEqual([0, 0, 0])
   })
 })

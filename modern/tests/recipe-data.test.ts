@@ -10,7 +10,7 @@ const { schemaVersion, ingredients, effects } = JSON.parse(
   ingredients: IngredientRecord[]
   effects: EffectRecord[]
 }
-const recipes = generateRecipes(ingredients, effects)
+const { potions, recipes } = generateRecipes(ingredients, effects)
 
 function findRecipe(names: string[]) {
   const key = [...names].sort().join()
@@ -80,8 +80,10 @@ describe('recipes from the prepared data', () => {
   })
 
   it('keeps the agreed examples', () => {
-    const effectsOf = (names: string[]) =>
-      findRecipe(names)?.[1].map((id) => effects[id][0])
+    const effectsOf = (names: string[]) => {
+      const recipe = findRecipe(names)
+      return recipe && potions[recipe[1]][0].map((id) => effects[id][0])
+    }
 
     expect(effectsOf(['Blue Mountain Flower', 'Wheat'])).toEqual([
       'Fortify Health',
