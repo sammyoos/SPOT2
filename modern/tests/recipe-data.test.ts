@@ -27,9 +27,9 @@ describe('prepared legacy recipe data', () => {
       [...new Set(dataset.ingredients.map(([, contentPackId]) => contentPackId))].sort(),
     ).toEqual([0, 1, 2, 3])
     expect(dataset.effects).toHaveLength(55)
-    expect(dataset.recipes).toHaveLength(36_731)
+    expect(dataset.recipes).toHaveLength(35_802)
     expect(dataset.recipes.filter(([ingredients]) => ingredients.length === 2)).toHaveLength(1_814)
-    expect(dataset.recipes.filter(([ingredients]) => ingredients.length === 3)).toHaveLength(34_917)
+    expect(dataset.recipes.filter(([ingredients]) => ingredients.length === 3)).toHaveLength(33_988)
     expect(dataset.recipes.filter(([, effects]) => effects.length === 5)).toHaveLength(12)
   })
 
@@ -54,5 +54,27 @@ describe('prepared legacy recipe data', () => {
       'Restore Health',
       'Restore Stamina',
     ])
+  })
+
+  it('has no three-ingredient recipe that one of its pairs already covers', () => {
+    const pairEffectCounts = new Map(
+      dataset.recipes
+        .filter(([ingredients]) => ingredients.length === 2)
+        .map(([ingredients, effects]) => [ingredients.join(), effects.length]),
+    )
+    const redundant = dataset.recipes.filter(
+      ([ingredients, effects]) =>
+        ingredients.length === 3
+        && ingredients.some((_, skipped) => {
+          const pair = ingredients.filter((__, index) => index !== skipped)
+          return (pairEffectCounts.get(pair.join()) ?? 0) >= effects.length
+        }),
+    )
+
+    expect(redundant).toHaveLength(0)
+    expect(
+      findRecipe(['Abecean Longfin', 'Beehive Husk', 'Hawk Feathers']),
+    ).toBeUndefined()
+    expect(findRecipe(['Beehive Husk', 'Hawk Feathers'])).toBeDefined()
   })
 })

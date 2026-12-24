@@ -4,12 +4,13 @@ import { fileURLToPath } from 'node:url'
 
 const legacyIndexPath = new URL('../../data/index_big.js', import.meta.url)
 const outputPath = new URL('../public/data/recipes.json', import.meta.url)
+const legacyRecipeCount = 36_731
 const expectedCounts = {
   ingredients: 113,
   effects: 55,
-  recipes: 36_731,
+  recipes: 35_802,
   twoIngredientRecipes: 1_814,
-  threeIngredientRecipes: 34_917,
+  threeIngredientRecipes: 33_988,
 }
 
 const source = await readFile(legacyIndexPath, 'utf8')
@@ -27,7 +28,7 @@ const recipeList = legacyIndex[2][1]
 
 assert.equal(ingredientList.length, expectedCounts.ingredients)
 assert.equal(effectList.length, expectedCounts.effects)
-assert.equal(recipeList.length, expectedCounts.recipes)
+assert.equal(recipeList.length, legacyRecipeCount)
 
 const ingredients = ingredientList.map(([name, , , , contentPack]) => {
   assert.equal(typeof name, 'string')
@@ -43,7 +44,7 @@ const effects = effectList.map(([name, nature]) => {
 
 let twoIngredientRecipes = 0
 let threeIngredientRecipes = 0
-const recipes = recipeList.map(([ingredientIds, effectIds, nature]) => {
+const legacyRecipes = recipeList.map(([ingredientIds, effectIds, nature]) => {
   assert.ok(ingredientIds.length === 2 || ingredientIds.length === 3)
   assert.ok(effectIds.length >= 1 && effectIds.length <= 5)
   assert.ok(nature === 0 || nature === 1 || nature === 2)
@@ -54,11 +55,31 @@ const recipes = recipeList.map(([ingredientIds, effectIds, nature]) => {
     effectIds.every((id) => Number.isInteger(id) && id >= 0 && id < effects.length),
   )
 
-  if (ingredientIds.length === 2) twoIngredientRecipes += 1
-  else threeIngredientRecipes += 1
-
   return [ingredientIds, effectIds, nature]
 })
+
+// The legacy generator compared each three-ingredient recipe with only two of
+// its three pairs, so it kept some whose third ingredient adds no effect.
+const pairEffectCounts = new Map(
+  legacyRecipes
+    .filter(([ingredientIds]) => ingredientIds.length === 2)
+    .map(([ingredientIds, effectIds]) => [ingredientIds.join(), effectIds.length]),
+)
+const recipes = legacyRecipes.filter(([ingredientIds, effectIds]) => {
+  if (ingredientIds.length === 2) {
+    twoIngredientRecipes += 1
+    return true
+  }
+
+  const [a, b, c] = ingredientIds
+  const isRedundant = [[a, b], [a, c], [b, c]].some(
+    (pair) => (pairEffectCounts.get(pair.join()) ?? 0) >= effectIds.length,
+  )
+  if (!isRedundant) threeIngredientRecipes += 1
+  return !isRedundant
+})
+
+assert.equal(recipes.length, expectedCounts.recipes)
 
 assert.equal(twoIngredientRecipes, expectedCounts.twoIngredientRecipes)
 assert.equal(threeIngredientRecipes, expectedCounts.threeIngredientRecipes)
