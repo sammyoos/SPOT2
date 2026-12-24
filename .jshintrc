@@ -1,5 +1,0 @@
-{
-	"strict": true,
-	"predef": [ "jQuery", "window", "console", "performance", "Promise" ]
-}
-

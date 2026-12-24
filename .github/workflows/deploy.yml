@@ -13,9 +13,6 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: modern
     steps:
       - uses: actions/checkout@v7
         with:
@@ -24,17 +21,16 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: modern/package-lock.json
       - run: npm ci
       - run: npm run lint
       - run: npm test
       - run: npm run build
       # Fails if the app loads or updates too slowly.
-      - run: npm run test:perf --if-present
+      - run: npm run test:perf
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/master'
         with:
-          path: modern/dist
+          path: dist
 
   deploy:
     needs: test

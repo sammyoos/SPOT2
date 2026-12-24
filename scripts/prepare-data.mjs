@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { JSDOM } from 'jsdom'
 
 const sourcePath = new URL(
-  '../../source_data/www.uesp.net_wiki_Skyrim_Ingredients_2026-12-02.html',
+  '../source_data/www.uesp.net_wiki_Skyrim_Ingredients_2026-12-02.html',
   import.meta.url,
 )
 const outputPath = new URL('../public/data/ingredients.json', import.meta.url)
