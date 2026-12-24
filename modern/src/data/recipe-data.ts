@@ -2,7 +2,15 @@ export type ContentPackId = 0 | 1 | 2 | 3
 export type EffectPolarityId = 0 | 1
 export type RecipeNatureId = 0 | 1 | 2
 
-export type IngredientRecord = readonly [name: string, contentPackId: ContentPackId]
+export type IngredientRecord = readonly [
+  name: string,
+  contentPackId: ContentPackId,
+  effectIds: readonly number[],
+  baseValue: number,
+  weight: number,
+  location: string,
+  merchantAvailability: string | null,
+]
 export type EffectRecord = readonly [name: string, polarityId: EffectPolarityId]
 export type RecipeRecord = readonly [
   ingredientIds: readonly number[],
@@ -11,7 +19,7 @@ export type RecipeRecord = readonly [
 ]
 
 export interface RecipeDataset {
-  schemaVersion: 1
+  schemaVersion: 2
   ingredients: readonly IngredientRecord[]
   effects: readonly EffectRecord[]
   recipes: readonly RecipeRecord[]

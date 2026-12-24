@@ -7,14 +7,21 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-function isIngredientRecord(value: unknown): boolean {
+function isIngredientRecord(value: unknown, effectCount: number): boolean {
   return (
     Array.isArray(value)
-    && value.length === 2
+    && value.length === 7
     && typeof value[0] === 'string'
     && Number.isInteger(value[1])
     && value[1] >= 0
     && value[1] <= 3
+    && isIndexList(value[2], effectCount)
+    && new Set(value[2]).size === 4
+    && value[2].length === 4
+    && Number.isFinite(value[3])
+    && Number.isFinite(value[4])
+    && typeof value[5] === 'string'
+    && (value[6] === null || typeof value[6] === 'string')
   )
 }
 
@@ -52,7 +59,7 @@ function isRecipeRecord(
 }
 
 function isRecipeDataset(value: unknown): value is RecipeDataset {
-  if (!isRecord(value) || value.schemaVersion !== 1) return false
+  if (!isRecord(value) || value.schemaVersion !== 2) return false
 
   const ingredients = value.ingredients
   const effects = value.effects
@@ -60,9 +67,11 @@ function isRecipeDataset(value: unknown): value is RecipeDataset {
 
   return (
     Array.isArray(ingredients)
-    && ingredients.every(isIngredientRecord)
     && Array.isArray(effects)
     && effects.every(isEffectRecord)
+    && ingredients.every((ingredient) =>
+      isIngredientRecord(ingredient, effects.length),
+    )
     && Array.isArray(recipes)
     && recipes.every((recipe) =>
       isRecipeRecord(recipe, ingredients.length, effects.length),
@@ -74,6 +83,8 @@ export async function loadRecipeDataset(
   signal?: AbortSignal,
 ): Promise<RecipeDataset> {
   const response = await fetch(`${import.meta.env.BASE_URL}data/recipes.json`, {
+    // Revalidate so a new release never runs against an older cached dataset.
+    cache: 'no-cache',
     signal,
   })
 

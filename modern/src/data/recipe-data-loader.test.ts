@@ -2,9 +2,16 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { loadRecipeDataset } from './recipe-data-loader'
 
 const validPayload = {
-  schemaVersion: 1,
-  ingredients: [['Blue Mountain Flower', 0]],
-  effects: [['Restore Health', 0]],
+  schemaVersion: 2,
+  ingredients: [
+    ['Blue Mountain Flower', 0, [0, 1, 2, 3], 2, 0.1, 'Skyrim', 'Common'],
+  ],
+  effects: [
+    ['Restore Health', 0],
+    ['Fortify Conjuration', 0],
+    ['Fortify Health', 0],
+    ['Damage Magicka Regen', 1],
+  ],
   recipes: [[[0, 0], [0], 0]],
 }
 
@@ -28,7 +35,7 @@ describe('loadRecipeDataset', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue(
-        new Response(JSON.stringify({ schemaVersion: 2 }), { status: 200 }),
+        new Response(JSON.stringify({ schemaVersion: 1 }), { status: 200 }),
       ),
     )
     await expect(loadRecipeDataset()).rejects.toThrow(

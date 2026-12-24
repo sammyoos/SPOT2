@@ -21,7 +21,7 @@ function findRecipe(ingredientNames: string[]) {
 
 describe('prepared legacy recipe data', () => {
   it('preserves the agreed ingredient, effect, and recipe counts', () => {
-    expect(dataset.schemaVersion).toBe(1)
+    expect(dataset.schemaVersion).toBe(2)
     expect(dataset.ingredients).toHaveLength(113)
     expect(
       [...new Set(dataset.ingredients.map(([, contentPackId]) => contentPackId))].sort(),
@@ -31,6 +31,22 @@ describe('prepared legacy recipe data', () => {
     expect(dataset.recipes.filter(([ingredients]) => ingredients.length === 2)).toHaveLength(1_814)
     expect(dataset.recipes.filter(([ingredients]) => ingredients.length === 3)).toHaveLength(33_988)
     expect(dataset.recipes.filter(([, effects]) => effects.length === 5)).toHaveLength(12)
+  })
+
+  it('has details for every ingredient', () => {
+    const longfin = dataset.ingredients.find(([name]) => name === 'Abecean Longfin')
+    expect(longfin?.slice(3)).toEqual([
+      15,
+      0.5,
+      'Collected by catching Abecean Longfin fish.',
+      'Common',
+    ])
+
+    for (const [, contentPackId, effectIds, , , location, merchants] of dataset.ingredients) {
+      expect(new Set(effectIds).size).toBe(4)
+      expect(location).not.toBe('')
+      expect(merchants === null).toBe(contentPackId === 1)
+    }
   })
 
   it('preserves the agreed two- and three-ingredient examples', () => {

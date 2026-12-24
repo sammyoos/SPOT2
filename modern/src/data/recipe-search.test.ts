@@ -7,12 +7,12 @@ import {
 } from './recipe-search'
 
 const dataset: RecipeDataset = {
-  schemaVersion: 1,
+  schemaVersion: 2,
   ingredients: [
-    ['Abecean Longfin', 0],
-    ['Blue Mountain Flower', 0],
-    ['Charred Skeever Hide', 1],
-    ['Wheat', 2],
+    ['Abecean Longfin', 0, [], 1, 0.1, '', null],
+    ['Blue Mountain Flower', 0, [], 1, 0.1, '', null],
+    ['Charred Skeever Hide', 1, [], 1, 0.1, '', null],
+    ['Wheat', 2, [], 1, 0.1, '', null],
   ],
   effects: [
     ['Fortify Health', 0],

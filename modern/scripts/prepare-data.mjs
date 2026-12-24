@@ -30,11 +30,29 @@ assert.equal(ingredientList.length, expectedCounts.ingredients)
 assert.equal(effectList.length, expectedCounts.effects)
 assert.equal(recipeList.length, legacyRecipeCount)
 
-const ingredients = ingredientList.map(([name, , , , contentPack]) => {
-  assert.equal(typeof name, 'string')
-  assert.ok(Number.isInteger(contentPack) && contentPack >= 0 && contentPack < 4)
-  return [name, contentPack]
-})
+const ingredients = ingredientList.map(
+  ([name, value, weight, location, contentPack, merchants, effectEntries]) => {
+    assert.equal(typeof name, 'string')
+    assert.ok(Number.isInteger(contentPack) && contentPack >= 0 && contentPack < 4)
+
+    const effectIds = effectEntries.map(([effectId]) => effectId)
+    assert.equal(new Set(effectIds).size, 4, `${name} must have four effects`)
+    assert.ok(value !== '' && Number.isFinite(Number(value)), `${name} value`)
+    assert.ok(weight !== '' && Number.isFinite(Number(weight)), `${name} weight`)
+    assert.ok(location, `${name} location`)
+
+    return [
+      name,
+      contentPack,
+      effectIds,
+      Number(value),
+      Number(weight),
+      location.replace('Abacean', 'Abecean'),
+      // The source has no merchant data for Dragonborn ingredients.
+      merchants || null,
+    ]
+  },
+)
 
 const effects = effectList.map(([name, nature]) => {
   assert.equal(typeof name, 'string')
@@ -85,7 +103,7 @@ assert.equal(twoIngredientRecipes, expectedCounts.twoIngredientRecipes)
 assert.equal(threeIngredientRecipes, expectedCounts.threeIngredientRecipes)
 
 const payload = {
-  schemaVersion: 1,
+  schemaVersion: 2,
   ingredients,
   effects,
   recipes,

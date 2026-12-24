@@ -14,7 +14,7 @@ None.
 
 ## Impact
 - The details exist in the legacy data but are stripped from the modern dataset, so adding them back increases the download.
-- All 11 Dragonborn ingredients are missing at least one of these details in the legacy data and need filling in.
+- The saved UESP source has no merchant availability for the 11 Dragonborn ingredients, so the tool shows it as unknown.
 
 ## Decisions
 - Both features are wanted.

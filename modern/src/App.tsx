@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import './index.css'
 import { loadRecipeDataset } from './data/recipe-data-loader'
 import {
@@ -328,14 +328,20 @@ function RecipeExplorer({ dataset }: { dataset: RecipeDataset }) {
           selectedIds={selectedIngredientIds}
           entries={dataset.ingredients}
           availableOptions={ingredientOptions}
+          viableCount={searchResult.availableIngredientIds.size}
           onToggle={toggleIngredient}
-        />
+        >
+          {[...selectedIngredientIds].map((id) => (
+            <IngredientDetails dataset={dataset} id={id} key={id} />
+          ))}
+        </SelectionGroup>
         <SelectionGroup
           title="Required effects"
           help="Every result must have all selected effects."
           selectedIds={selectedEffectIds}
           entries={dataset.effects}
           availableOptions={effectOptions}
+          viableCount={searchResult.availableEffectIds.size}
           onToggle={toggleEffect}
         />
       </aside>
@@ -413,26 +419,59 @@ function RecipeExplorer({ dataset }: { dataset: RecipeDataset }) {
   )
 }
 
-interface SelectionGroupProps<Entry extends readonly [string, number]> {
+function IngredientDetails({ dataset, id }: { dataset: RecipeDataset; id: number }) {
+  const [name, contentPackId, effectIds, baseValue, weight, location, merchants] =
+    dataset.ingredients[id]
+
+  return (
+    <section className="ingredient-details" aria-label={`${name} details`}>
+      <h3>{name}</h3>
+      <dl>
+        <dt>Effects</dt>
+        <dd>{effectIds.map((effectId) => dataset.effects[effectId][0]).join(', ')}</dd>
+        <dt>Found</dt>
+        <dd>{location}</dd>
+        <dt>Merchants</dt>
+        <dd>{merchants ?? 'Unknown'}</dd>
+        <dt>Value</dt>
+        <dd>{baseValue}</dd>
+        <dt>Weight</dt>
+        <dd>{weight}</dd>
+        <dt>Pack</dt>
+        <dd>{contentPackNames[contentPackId]}</dd>
+      </dl>
+    </section>
+  )
+}
+
+type SelectableEntry = readonly [name: string, group: number, ...rest: unknown[]]
+
+interface SelectionGroupProps<Entry extends SelectableEntry> {
   title: string
   help: string
   selectedIds: ReadonlySet<number>
   entries: readonly Entry[]
   availableOptions: readonly { entry: Entry; id: number }[]
+  viableCount: number
   onToggle: (id: number) => void
+  children?: ReactNode
 }
 
-function SelectionGroup<Entry extends readonly [string, number]>({
+function SelectionGroup<Entry extends SelectableEntry>({
   title,
   help,
   selectedIds,
   entries,
   availableOptions,
+  viableCount,
   onToggle,
+  children,
 }: SelectionGroupProps<Entry>) {
   return (
     <fieldset className="selection-group">
-      <legend>{title}</legend>
+      <legend>
+        {title} <span className="viable-count">{viableCount} viable</span>
+      </legend>
       <p className="field-help">{help}</p>
       {selectedIds.size > 0 && (
         <ul className="selected-list" aria-label={`Selected ${title.toLowerCase()}`}>
@@ -450,6 +489,7 @@ function SelectionGroup<Entry extends readonly [string, number]>({
           ))}
         </ul>
       )}
+      {children}
       <div className="choice-list">
         {availableOptions.map(({ entry, id }) => (
           <button
