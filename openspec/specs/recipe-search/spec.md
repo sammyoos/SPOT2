@@ -98,3 +98,10 @@ Players SHALL be able to return all filters and selections to their defaults in 
 #### Scenario: Reset everything
 - **WHEN** the player uses Reset
 - **THEN** all packs are included, nothing is selected, and all filters return to any
+
+### Requirement: Viable choice counts
+The tool SHALL show how many ingredients and how many effects are viable under the current search, and SHALL update both counts whenever the search changes.
+
+#### Scenario: Selection narrows the counts
+- **WHEN** the player selects an ingredient
+- **THEN** both counts change to the number of ingredients and effects found in matching recipes

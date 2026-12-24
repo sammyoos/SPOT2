@@ -14,7 +14,8 @@ None.
 - `recipe-search`: adds a filter for each Creation.
 
 ## Impact
-- Needs a new, verified ingredient source. UESP blocks automated fetches, so its pages would have to be saved by hand. Exact ingredient lists are not yet confirmed.
+- Needs a new, verified ingredient source. UESP blocks automated fetches, so its pages have to be saved by hand. Fandom refuses them too. GameRant lists effects for the 51 Rare Curios ingredients, but none for Fishing or Saints & Seducers, and uses different effect names.
+- **Blocked** until that source is available.
 - Data format, generation and validation currently allow only four content packs.
 - More recipes means a larger download, which affects `set-load-time-budget`.
 
