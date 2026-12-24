@@ -7,7 +7,6 @@ import {
 } from './recipe-search'
 
 const dataset: RecipeDataset = {
-  schemaVersion: 2,
   ingredients: [
     ['Abecean Longfin', 0, [], 1, 0.1, '', null],
     ['Blue Mountain Flower', 0, [], 1, 0.1, '', null],

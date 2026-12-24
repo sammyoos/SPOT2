@@ -4,6 +4,7 @@ import { loadRecipeDataset } from './data/recipe-data-loader'
 import {
   contentPackIds,
   contentPackNames,
+  defaultContentPackIds,
   type ContentPackId,
   type RecipeDataset,
 } from './data/recipe-data'
@@ -127,7 +128,7 @@ function App() {
 function RecipeExplorer({ dataset }: { dataset: RecipeDataset }) {
   const [enabledContentPacks, setEnabledContentPacks] = useState<
     Set<ContentPackId>
-  >(() => new Set(contentPackIds))
+  >(() => new Set(defaultContentPackIds))
   const [selectedIngredientIds, setSelectedIngredientIds] = useState(
     () => new Set<number>(),
   )
@@ -200,7 +201,7 @@ function RecipeExplorer({ dataset }: { dataset: RecipeDataset }) {
   }
 
   function resetAll() {
-    setEnabledContentPacks(new Set(contentPackIds))
+    setEnabledContentPacks(new Set(defaultContentPackIds))
     setSelectedIngredientIds(new Set())
     setSelectedEffectIds(new Set())
     setFilters(DEFAULT_FILTERS)
@@ -244,7 +245,7 @@ function RecipeExplorer({ dataset }: { dataset: RecipeDataset }) {
 
         <fieldset className="filter-group">
           <legend>Content packs</legend>
-          <p className="field-help">Include ingredients from these packs.</p>
+          <p className="field-help">Include ingredients from these packs. Turn on the Creations you have installed.</p>
           <div className="pack-options">
             {contentPackIds.map((id) => (
               <label className="pack-option" key={id}>

@@ -1,4 +1,4 @@
-export type ContentPackId = 0 | 1 | 2 | 3
+export type ContentPackId = 0 | 1 | 2 | 3 | 4 | 5 | 6
 export type EffectPolarityId = 0 | 1
 export type RecipeNatureId = 0 | 1 | 2
 
@@ -19,7 +19,6 @@ export type RecipeRecord = readonly [
 ]
 
 export interface RecipeDataset {
-  schemaVersion: 2
   ingredients: readonly IngredientRecord[]
   effects: readonly EffectRecord[]
   recipes: readonly RecipeRecord[]
@@ -30,6 +29,12 @@ export const contentPackNames = [
   'Dragonborn',
   'Dawnguard',
   'Hearthfire',
+  'Fishing',
+  'Rare Curios',
+  'Saints & Seducers',
 ] as const
 
-export const contentPackIds = [0, 1, 2, 3] as const
+export const contentPackIds = [0, 1, 2, 3, 4, 5, 6] as const
+
+/** Creations start excluded: not every player has them installed. */
+export const defaultContentPackIds = [0, 1, 2, 3] as const

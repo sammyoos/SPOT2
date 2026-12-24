@@ -12,8 +12,11 @@ npm run test:perf
 npm run build
 ```
 
-`data:prepare` converts the legacy `data/index_big.js` into a compact JSON
-dataset under `public/data/`. The Vite build uses `/SPOT2/` as its base path
+`data:prepare` extracts ingredients from the saved UESP page in `source_data/`
+into `public/data/ingredients.json`. UESP blocks automated fetches, so to update
+the data, save https://en.uesp.net/wiki/Skyrim:Ingredients from a browser, point
+the script at it and review the expected counts. The app works out all recipes
+from the ingredients when it loads. The Vite build uses `/SPOT2/` as its base path
 for GitHub Pages.
 
 `test:perf` builds the app and checks it locally in desktop Chrome with a

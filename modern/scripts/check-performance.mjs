@@ -117,6 +117,8 @@ async function measureUpdates(rounds) {
     select.value = value
     select.dispatchEvent(new Event('change', { bubbles: true }))
   }
+  const pack = (index) => () =>
+    document.querySelectorAll('.pack-option input')[index].click()
   const steps = [
     choose(0, '3'),
     choose(1, '3'),
@@ -124,7 +126,14 @@ async function measureUpdates(rounds) {
     () => button('Restore Health').click(),
     () => button('Wheat').click(),
     () => button('Reset').click(),
-    () => document.querySelector('.pack-option input').click(),
+    pack(0),
+    () => button('Reset').click(),
+    // Every Creation on: the largest recipe list.
+    pack(4),
+    pack(5),
+    pack(6),
+    choose(0, '3'),
+    () => button('Restore Health').click(),
     () => button('Reset').click(),
   ]
 

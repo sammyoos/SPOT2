@@ -11,14 +11,17 @@ The goal is every ingredient from the core DLCs and updates. The core DLCs are c
 None.
 ### Modified Capabilities
 - `ingredient-catalog`: adds coverage of official Creations.
-- `recipe-search`: adds a filter for each Creation.
+- `recipe-search`: adds a filter for each Creation and sets the defaults.
+- `recipe-catalog`: updates the core game totals.
 
 ## Impact
-- Needs a new, verified ingredient source. UESP blocks automated fetches, so its pages have to be saved by hand. Fandom refuses them too. GameRant lists effects for the 51 Rare Curios ingredients, but none for Fishing or Saints & Seducers, and uses different effect names.
-- **Blocked** until that source is available.
-- Data format, generation and validation currently allow only four content packs.
-- More recipes means a larger download, which affects `set-load-time-budget`.
+- Source: UESP's Ingredients page, last edited 2 December 2026, saved by hand because UESP blocks automated fetches.
+- Adds 67 ingredients (180 in total) and 5 effects (60 in total). Recipes grow to 133,851 with every Creation on.
+- Shipping that many recipes would mean a multi-megabyte download, so the app now receives only the ingredients (23 KB) and works out the recipes on load.
 
 ## Decisions
 - "Updates" means the Creations included free with Special Edition, not paid Anniversary Edition content.
 - Creations are excluded by default, so players without them do not see recipes they cannot make.
+- Aloe Vera Leaves, added by free patch 1.6.1130, counts as Base Skyrim.
+- Healing Salts is left out: its UESP page says it is unused and an exact duplicate of Salt Pile.
+- "Fortify Archery" on the source page is the same effect as Fortify Marksman.

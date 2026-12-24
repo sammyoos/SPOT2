@@ -10,7 +10,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../src/App'
 
-const payload = readFileSync('public/data/recipes.json', 'utf8')
+const payload = readFileSync('public/data/ingredients.json', 'utf8')
 
 beforeEach(async () => {
   vi.stubGlobal('fetch', vi.fn(async () => new Response(payload)))
@@ -30,8 +30,8 @@ describe('recipe explorer', () => {
   // Regression: these dropdowns used to blank the page (PR #14). React only
   // defers the state update after an earlier change, so change them repeatedly.
   it.each([
-    ['Ingredient count', [['2', '1,814'], ['3', '33,988'], ['any', '35,802']]],
-    ['Effect count', [['5', '12'], ['1', '1,623'], ['any', '35,802']]],
+    ['Ingredient count', [['2', '1,861'], ['3', '35,368'], ['any', '37,229']]],
+    ['Effect count', [['5', '13'], ['1', '1,664'], ['any', '37,229']]],
   ])('keeps working when %s is changed repeatedly', (label, changes) => {
     for (const [value, total] of changes) {
       fireEvent.change(screen.getByLabelText(label), { target: { value } })
@@ -41,7 +41,7 @@ describe('recipe explorer', () => {
   })
 
   it('updates viable counts as the search narrows and resets', () => {
-    expect(group(/Required ingredients/).textContent).toContain('113 viable')
+    expect(group(/Required ingredients/).textContent).toContain('114 viable')
     expect(group(/Required effects/).textContent).toContain('55 viable')
 
     fireEvent.change(screen.getByLabelText('Ingredient count'), {
@@ -50,12 +50,24 @@ describe('recipe explorer', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Netch Jelly' }))
     const viable = (name: RegExp) =>
       Number(group(name).textContent?.match(/(\d+) viable/)?.[1])
-    expect(viable(/Required ingredients/)).toBeLessThan(113)
+    expect(viable(/Required ingredients/)).toBeLessThan(114)
     expect(viable(/Required effects/)).toBeLessThan(55)
 
     fireEvent.click(screen.getByRole('button', { name: 'Reset' }))
-    expect(viable(/Required ingredients/)).toBe(113)
+    expect(viable(/Required ingredients/)).toBe(114)
     expect(viable(/Required effects/)).toBe(55)
+  })
+
+  it('leaves Creations out until they are turned on, and on Reset', () => {
+    expect(screen.queryByRole('button', { name: 'Ambrosia' })).toBeNull()
+
+    fireEvent.click(screen.getByLabelText('Rare Curios'))
+    expect(resultCount()).toContain('of 104,946 viable recipes')
+    expect(screen.getByRole('button', { name: 'Ambrosia' })).toBeDefined()
+    expect(screen.queryByRole('button', { name: 'Angelfish' })).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reset' }))
+    expect(resultCount()).toContain('of 37,229 viable recipes')
   })
 
   it('shows details only while an ingredient is selected', () => {
