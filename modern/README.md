@@ -27,3 +27,6 @@ appear on average, or if a search change takes more than 100 ms on average. Set
 The interface is an old alchemist's journal, designed for tablets: two pages side
 by side when held sideways, one page when upright. Recipes are grouped by the
 potion they produce. Requirements are in `../openspec/specs/`.
+
+Every pull request is tested by `.github/workflows/deploy.yml`. Merging to
+`master` runs the same checks and then deploys to GitHub Pages.
