@@ -2,10 +2,17 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { loadRecipeDataset } from './recipe-data-loader'
 
 const validPayload = {
-  schemaVersion: 1,
-  ingredients: [['Blue Mountain Flower', 0]],
-  effects: [['Restore Health', 0]],
-  recipes: [[[0, 0], [0], 0]],
+  schemaVersion: 3,
+  ingredients: [
+    ['Blue Mountain Flower', 0, [0, 1, 2, 3], 2, 0.1, 'Skyrim', 'Common'],
+    ['Twin Flower', 6, [0, 1, 2, 3], 2, 0.1, 'Skyrim', null],
+  ],
+  effects: [
+    ['Restore Health', 0],
+    ['Fortify Conjuration', 0],
+    ['Fortify Health', 0],
+    ['Damage Magicka Regen', 1],
+  ],
 }
 
 afterEach(() => {
@@ -21,14 +28,19 @@ describe('loadRecipeDataset', () => {
       ),
     )
 
-    await expect(loadRecipeDataset()).resolves.toEqual(validPayload)
+    await expect(loadRecipeDataset()).resolves.toEqual({
+      ingredients: validPayload.ingredients,
+      effects: validPayload.effects,
+      potions: [[[0, 1, 2, 3], 2]],
+      recipes: [[[0, 1], 0]],
+    })
   })
 
   it('reports an invalid dataset and HTTP failures', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue(
-        new Response(JSON.stringify({ schemaVersion: 2 }), { status: 200 }),
+        new Response(JSON.stringify({ schemaVersion: 1 }), { status: 200 }),
       ),
     )
     await expect(loadRecipeDataset()).rejects.toThrow(
