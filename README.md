@@ -2,16 +2,46 @@
 
 Find Skyrim potion recipes by ingredient or effect: **https://sammyoos.github.io/SPOT2/**
 
-It started as an easier way for friends and family to brew potions. It is laid out
-as an old alchemist's journal and designed for a tablet beside the game.
+It started as an easier way for friends and family to brew potions. It looks like an
+old alchemist's journal and is designed for a tablet beside the game: held sideways,
+your choices are on the left page and the recipes on the right; held upright, the
+recipes follow the choices.
 
-- 180 ingredients from Skyrim, Dawnguard, Hearthfire, Dragonborn and the free
-  Creations (Fishing, Rare Curios, Saints & Seducers), each of which can be turned
-  on or off.
-- Choosing an ingredient or effect leaves only the choices that still lead to a
-  recipe.
-- Filters for two or three ingredients, beneficial or harmful effects, and number
-  of effects.
+## Using it
+
+1. **Choose what you need or hold.** Switch between the ingredients list and the
+   effects list, or type part of a name to search both. Choose as many as you like;
+   tap a chosen one to remove it.
+2. **Narrow it down.** Only choices that can still lead to a recipe stay in the lists,
+   with a count of how many are left. You can also filter by:
+   - two ingredients, three, or either
+   - beneficial effects only, harmful only, or any
+   - number of effects, from one to five
+   - content packs
+3. **Pick a recipe.** Recipes with the same effects are grouped as one potion, with
+   every way to brew it. **Notes** on a recipe shows where to find each ingredient, its
+   effects, value, weight and merchants.
+
+**Reset all** starts again.
+
+## What it covers
+
+| Content pack | Ingredients | On at first |
+| --- | ---: | :---: |
+| Skyrim | 96 | Yes |
+| Dawnguard | 5 | Yes |
+| Hearthfire | 2 | Yes |
+| Dragonborn | 11 | Yes |
+| Fishing | 9 | |
+| Rare Curios | 51 | |
+| Saints & Seducers | 6 | |
+
+That gives 37,229 recipes for 1,823 different potions at first, and 133,851 recipes
+with everything on. Ingredients from paid Creations are not included.
+
+A two-ingredient recipe is listed when the ingredients share an effect. A
+three-ingredient recipe is listed only when it has more effects than any two of its
+ingredients would give, so nothing is wasted.
 
 ## Development
 
