@@ -2,6 +2,8 @@
 
 Find Skyrim potion recipes by ingredient or effect: **https://sammyoos.github.io/SPOT2/**
 
+![The journal open at the ingredients list, with recipes on the facing page](docs/screenshot.png)
+
 It started as an easier way for friends and family to brew potions. It looks like an
 old alchemist's journal and is designed for a tablet beside the game: held sideways,
 your choices are on the left page and the recipes on the right; held upright, the
