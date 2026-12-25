@@ -1,27 +1,24 @@
-# Build and Release Folders
-bin/
-bin-debug/
-bin-release/
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
 
-#logs...
-*_log
+node_modules
+dist
+dist-ssr
+*.local
 
-# IntelliJ IDEA
-.idea/workspace.xml
-.idea/gradle.xml
-.idea/tasks.xml
-.idea/libraries/*.xml
-
-# Other files and folders
-bak/
-node_modules/
-.settings/
-desktop.ini
-
-# Project files, i.e. `.project`, `.actionScriptProperties` and `.flexProperties`
-# should NOT be excluded as they contain compiler settings and other important
-# information for Eclipse / Flash Builder.
-
-# Editor and macOS files
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
 .DS_Store
-*.swp
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
