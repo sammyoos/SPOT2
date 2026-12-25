@@ -79,6 +79,19 @@ describe('filters', () => {
 })
 
 describe('choices', () => {
+  it('switches between the ingredients and effects lists', () => {
+    const isOpen = (name: RegExp) => button(name).getAttribute('aria-pressed')
+    expect([isOpen(/^Ingredients/), isOpen(/^Effects/)]).toEqual(['true', 'false'])
+
+    click(/^Effects/)
+    expect([isOpen(/^Ingredients/), isOpen(/^Effects/)]).toEqual(['false', 'true'])
+    expect(choices()).toContain('Restore Health')
+    expect(choices()).not.toContain('Wheat')
+
+    click(/^Ingredients/)
+    expect(choices()).toContain('Wheat')
+  })
+
   it('updates viable counts as the search narrows and resets', () => {
     expect(button(/^Ingredients/).textContent).toContain('114 viable')
     expect(button(/^Effects/).textContent).toContain('55 viable')

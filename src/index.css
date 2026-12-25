@@ -246,26 +246,36 @@ header p {
   text-underline-offset: 3px;
 }
 
+/* Page tabs: the open one has no line below it, so it joins its list. */
 .tabs {
   display: flex;
-  gap: 22px;
-  border-bottom: 1px solid var(--rule);
+  gap: 6px;
+  border-bottom: 2px solid var(--ink);
 }
 
 .tabs button {
-  min-height: 46px;
-  margin-bottom: -1px;
-  border-bottom: 3px solid #0000;
+  flex: 1;
+  min-height: 54px;
+  margin-bottom: -2px;
+  padding: 6px 12px;
+  border: 2px solid var(--rule);
+  border-bottom-color: var(--ink);
+  border-radius: 12px 12px 0 0;
+  background: #d9c08a;
   color: var(--ink-soft);
-  font: 22px var(--display);
+  font: 22px/1.15 var(--display);
+  text-align: center;
 }
 
 .tabs button[aria-pressed='true'] {
   border-color: var(--ink);
+  border-bottom-color: var(--paper);
+  background: var(--paper);
   color: var(--ink);
 }
 
 .tabs small {
+  display: block;
   font-family: Alegreya, serif;
 }
 
@@ -477,6 +487,10 @@ dialog input {
   .recipe:hover,
   .choices button:hover {
     background: #fff4;
+  }
+
+  .tabs button[aria-pressed='false']:hover {
+    background: #e3cd9c;
   }
 }
 
